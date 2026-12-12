@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react'; 
 import axios from 'axios';
 import Navbar from '../../components/Navbar'; 
+const API_URL = 'https://brewedspace.vercel.app';
 
 export default function MenuPage() {
   const [mounted, setMounted] = useState(false);
@@ -18,7 +19,7 @@ export default function MenuPage() {
     setMounted(true);
     const fetchData = async () => {
       try {
-        const response = await axios.get('http://localhost:5000/api/menus');
+        const response = await axios.get(`${API_URL}/api/menus`);
         setMENU_DATA(response.data);
       } catch (error) {
         console.error("Gagal mengambil data dari database:", error);
@@ -84,7 +85,7 @@ export default function MenuPage() {
     };
 
     try {
-      const response = await axios.post('http://localhost:5000/api/orders', orderPayload);
+      const response = await axios.post(`${API_URL}/api/orders`, orderPayload);
       if (response.status === 201 || response.status === 200) {
         alert("Pesanan berhasil dibuat!");
         // Reset form & keranjang belanja setelah sukses
@@ -182,7 +183,7 @@ export default function MenuPage() {
               cartItems.map((item) => (
                 <div key={item._id} className="flex gap-4 group">
                   <div className="w-16 h-16 bg-gray-100 rounded-2xl overflow-hidden">
-                    <img src={item.img.startsWith('http') ? item.img : `http://localhost:5000${item.img}`} className="w-full h-full object-cover" alt={item.title} />
+                    <img src={item.img.startsWith('http') ? item.img : `${API_URL}${item.img}`} className="w-full h-full object-cover" alt={item.title} />
                   </div>
                   <div className="flex-1">
                     <h4 className="font-bold text-sm mb-1">{item.title}</h4>
@@ -239,7 +240,7 @@ export default function MenuPage() {
           {filteredMenu.map((item) => (
             <div key={item._id} className="group">
               <div className="relative aspect-[4/5] w-full mb-6 overflow-hidden rounded-[40px] bg-white shadow-sm border border-gray-100 transition-all duration-500 group-hover:rounded-[20px] group-hover:shadow-2xl">
-                <img src={item.img.startsWith('http') ? item.img : `http://localhost:5000${item.img}`} alt={item.title} className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-700 ease-out" />
+                <img src={item.img.startsWith('http') ? item.img : `${API_URL}${item.img}`} alt={item.title} className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-700 ease-out" />
                 <div className="absolute bottom-6 left-6 right-6">
                    <div className="bg-white/80 backdrop-blur-md p-4 rounded-3xl flex justify-between items-center transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500">
                       <span className="font-black text-xs uppercase tracking-tighter">Quick Add</span>
