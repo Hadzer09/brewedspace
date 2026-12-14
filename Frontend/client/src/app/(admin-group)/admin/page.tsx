@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
 // Konfigurasi URL utama ke Backend Express.js + MongoDB kamu
-const API_URL = 'http://localhost:5000/api';
+const API_URL = 'https://brewedspace.vercel.app/api';
 
 export default function AdminPage() {
   // DATABASE LIVE DARI BACKEND NODE.JS + MONGODB
