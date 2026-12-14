@@ -122,7 +122,7 @@ router.put('/bookings/:id', async (req, res) => {
     }
 
     // 🔥 TRIGER KIRIM EMAIL SECARA ASYNC (Agar response API admin tetap cepat)
-    sendStatusEmail(updatedBooking.email, updatedBooking.name, status, updatedBooking);
+    await sendStatusEmail(updatedBooking.email, updatedBooking.name, status, updatedBooking);
 
     res.status(200).json({ success: true, data: updatedBooking });
   } catch (error) {
