@@ -6,6 +6,14 @@ import axios from 'axios';
 // Konfigurasi URL utama ke Backend Express.js + MongoDB kamu
 const API_URL = 'https://brewedspace.vercel.app/api';
 
+axios.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+export default function AdminPage() {
+
 export default function AdminPage() {
   // DATABASE LIVE DARI BACKEND NODE.JS + MONGODB
   const [menuDatabase, setMenuDatabase] = useState<any[]>([]);
