@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const mongoose = require('mongoose');
 const nodemailer = require('nodemailer'); // 1. IMPORT NODEMAILER
+const auth = require('../middleware/auth');
 
 // SCHEMA MONGOOSE (Tambahkan field email jika belum ada)
 const bookingSchema = new mongoose.Schema({
@@ -90,7 +91,7 @@ router.post('/bookings', async (req, res) => {
   }
 });
 
-router.get('/bookings', async (req, res) => {
+router.get('/bookings', auth('Owner', 'Barista'), async (req, res) => {
   try {
     const bookings = await Booking.find().sort({ createdAt: -1 });
     res.status(200).json(bookings); 
@@ -102,7 +103,7 @@ router.get('/bookings', async (req, res) => {
 // =========================================================================
 // 3. ENDPOINT PUT (UPDATE STATUS + TRIGGER EMAIL NOTIFIKASI)
 // =========================================================================
-router.put('/bookings/:id', async (req, res) => {
+router.put('/bookings/:id', auth('Owner', 'Barista'), async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body; // 'confirmed' atau 'cancelled'
@@ -121,7 +122,7 @@ router.put('/bookings/:id', async (req, res) => {
       return res.status(404).json({ success: false, message: 'Data reservasi tidak ditemukan.' });
     }
 
-    // 🔥 TRIGER KIRIM EMAIL SECARA ASYNC (Agar response API admin tetap cepat)
+    //  TRIGER KIRIM EMAIL SECARA ASYNC (Agar response API admin tetap cepat)
     await sendStatusEmail(updatedBooking.email, updatedBooking.name, status, updatedBooking);
 
     res.status(200).json({ success: true, data: updatedBooking });
