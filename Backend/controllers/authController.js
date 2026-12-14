@@ -81,6 +81,9 @@ const login = async (req, res) => {
 const createStaff = async (req, res) => {
   try {
     const { username, password, role } = req.body;
+    if (!['Barista', 'Stoker'].includes(role)) {
+      return res.status(400).json({ message: 'Role tidak valid.' });
+    }
 
     const isUserExist = await User.findOne({ username });
     if (isUserExist) {
