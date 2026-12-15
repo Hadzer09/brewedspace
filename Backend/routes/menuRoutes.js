@@ -1,46 +1,38 @@
 const express = require('express');
 const router = express.Router();
 const mongoose = require('mongoose');
-const multer = require('multer'); // 1. Import multer
+const multer = require('multer');
+const auth = require('../middleware/auth');
+const Menu = require('../models/Menu');
 const { getAllMenus, createMenu, updateMenu, deleteMenu } = require('../controllers/menuController');
 
-// 2. Konfigurasi penyimpanan file
-// File akan disimpan di folder 'uploads' di direktori backend
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, './uploads/'); 
-  },
-  filename: (req, file, cb) => {
-    cb(null, Date.now() + '-' + file.originalname);
-  }
-});
+// Foto disimpan di memori lalu ke MongoDB (Vercel tidak bisa menulis ke folder uploads)
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024 } });
 
-const upload = multer({ storage: storage });
-
-// =========================================================================
-// MIDDLEWARE JALUR LOKAL (VALIDASI ID MONGOOSE)
-// =========================================================================
 const validateObjectId = (req, res, next) => {
-  const { id } = req.params;
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    return res.status(400).json({ 
-      message: "Format ID Menu tidak valid atau rusak." 
-    });
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(400).json({ message: 'Format ID Menu tidak valid atau rusak.' });
   }
   next();
 };
 
-// =========================================================================
-// DAFTAR ENDPOINT API
-// =========================================================================
+const staf = auth('Owner', 'Barista', 'Stoker');
 
 router.get('/', getAllMenus);
 
-// 3. Tambahkan upload.single('image') di sini
-// 'image' harus sama dengan nama key yang di-append di FormData frontend
-router.post('/', upload.single('image'), createMenu); 
+router.get('/:id/image', validateObjectId, async (req, res) => {
+  try {
+    const menu = await Menu.findById(req.params.id).select('+image +imageType');
+    if (!menu || !menu.image) return res.status(404).end();
+    res.set('Content-Type', menu.imageType);
+    res.send(menu.image);
+  } catch (error) {
+    res.status(500).end();
+  }
+});
 
-router.put('/:id', validateObjectId, updateMenu);
-router.delete('/:id', validateObjectId, deleteMenu);
+router.post('/', staf, upload.single('image'), createMenu);
+router.put('/:id', staf, validateObjectId, upload.single('image'), updateMenu);
+router.delete('/:id', staf, validateObjectId, deleteMenu);
 
 module.exports = router;
