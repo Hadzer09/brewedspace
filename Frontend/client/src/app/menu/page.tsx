@@ -242,8 +242,7 @@ export default function MenuPage() {
               <div className="relative aspect-[4/5] w-full mb-6 overflow-hidden rounded-[40px] bg-white shadow-sm border border-gray-100 transition-all duration-500 group-hover:rounded-[20px] group-hover:shadow-2xl">
                 <img src={item.img.startsWith('http') ? item.img : `${API_URL}${item.img}`} alt={item.title} className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-700 ease-out" />
                 <div className="absolute bottom-6 left-6 right-6">
-                  <div className="bg-white/80 backdrop-blur-md p-4 rounded-3xl flex justify-between items-center">
-                   <div className="bg-white/80 backdrop-blur-md p-4 rounded-3xl flex justify-between items-center transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500">
+                   <div className="bg-white/80 backdrop-blur-md p-4 rounded-3xl flex justify-between items-center">
                       <span className="font-black text-xs uppercase tracking-tighter">Quick Add</span>
                       <button onClick={() => addToCart(item)} className="bg-[#1A120B] text-white p-2 rounded-full hover:bg-orange-500 transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M12 5v14M5 12h14"/></svg></button>
                    </div>
