@@ -15,6 +15,15 @@ export default function MenuPage() {
   const [tableNumber, setTableNumber] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false); // State loading saat checkout
 
+  const [addedId, setAddedId] = useState<string | null>(null);
+
+  // Animasi centang saat Quick Add
+  const quickAdd = (item: any) => {
+    addToCart(item);
+    setAddedId(item._id);
+    setTimeout(() => setAddedId((id) => (id === item._id ? null : id)), 900);
+  };
+
   useEffect(() => {
     setMounted(true);
     const fetchData = async () => {
@@ -50,7 +59,6 @@ export default function MenuPage() {
     } else {
       setCartItems([...cartItems, { ...item, quantity: 1 }]);
     }
-    setIsCartOpen(true);
   };
 
   const decreaseQuantity = (id: string) => {
@@ -239,12 +247,12 @@ export default function MenuPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-16 gap-x-12">
           {filteredMenu.map((item) => (
             <div key={item._id} className="group">
-              <div className="relative aspect-[4/5] w-full mb-6 overflow-hidden rounded-[40px] bg-white shadow-sm border border-gray-100 transition-all duration-500 group-hover:rounded-[20px] group-hover:shadow-2xl">
+              <div className="relative aspect-[4/5] w-full mb-6 overflow-hidden rounded-[40px] bg-white shadow-sm border border-gray-100 transition-all duration-500 group-hover:rounded-[20px] group-hover:shadow-2xl active:scale-[0.97]">
                 <img src={item.img.startsWith('http') ? item.img : `${API_URL}${item.img}`} alt={item.title} className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-700 ease-out" />
                 <div className="absolute bottom-6 left-6 right-6">
                    <div className="bg-white/80 backdrop-blur-md p-4 rounded-3xl flex justify-between items-center">
                       <span className="font-black text-xs uppercase tracking-tighter">Quick Add</span>
-                      <button onClick={() => addToCart(item)} className="bg-[#1A120B] text-white p-2 rounded-full hover:bg-orange-500 transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M12 5v14M5 12h14"/></svg></button>
+                      <button onClick={() => quickAdd(item)} aria-label={`Tambah ${item.title}`} className={`text-white p-2 rounded-full transition-all duration-300 active:scale-75 ${addedId === item._id ? 'bg-green-600 scale-125' : 'bg-[#1A120B]'}`}><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d={addedId === item._id ? 'M5 13l4 4L19 7' : 'M12 5v14M5 12h14'}/></svg></button>
                    </div>
                 </div>
               </div>
