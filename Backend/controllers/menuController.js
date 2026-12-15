@@ -35,10 +35,6 @@ const createMenu = async (req, res) => {
     const categoryInput = req.body.category || req.body.kategori;
     const descInput = req.body.description || req.body.desc || '';
     
-    // Tangkap file dari req.file (disediakan oleh middleware multer)
-    // Jika ada file, simpan path-nya. Jika tidak, kosongkan.
-    const imgPath = req.file ? `/uploads/${req.file.filename}` : '';
-
     if (!titleInput || !priceInput) {
       return res.status(400).json({ message: "Nama produk dan harga wajib diisi!" });
     }
@@ -52,10 +48,16 @@ const createMenu = async (req, res) => {
       title: titleInput, 
       desc: descInput, 
       price: cleanPrice, 
-      img: imgPath, 
+      img: '',
       category: categoryInput || 'Minuman' 
     });
     
+    if (req.file) {
+      newMenu.image = req.file.buffer;
+      newMenu.imageType = req.file.mimetype;
+      newMenu.img = `/api/menus/${newMenu._id}/image`;
+    }
+
     await newMenu.save();
 
     // Mengembalikan objek yang sinkron dengan struktur frontend
@@ -94,7 +96,9 @@ const updateMenu = async (req, res) => {
 
     // Jika user mengupload file baru saat update, update field 'img'
     if (req.file) {
-      updateData.img = `/uploads/${req.file.filename}`;
+      updateData.image = req.file.buffer;
+      updateData.imageType = req.file.mimetype;
+      updateData.img = `/api/menus/${id}/image`;
     }
 
     const updatedMenu = await Menu.findByIdAndUpdate(
