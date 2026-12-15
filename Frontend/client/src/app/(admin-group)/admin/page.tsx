@@ -36,6 +36,8 @@ export default function AdminPage() {
   const [description, setDescription] = useState('');
   const [imageFile, setImageFile] = useState<File | null>(null);
 
+  const [editingId, setEditingId] = useState<string | null>(null);
+
   // State Input Pembuatan Akun Baru (Oleh Owner untuk Staf)
   const [newUsername, setNewUsername] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -184,7 +186,7 @@ export default function AdminPage() {
   // Fungsi Tambah Menu Baru
   const handleAddMenu = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title || !price || !imageFile) return alert('Mohon isi semua data menu termasuk foto!');
+    if (!title || !price || (!editingId && !imageFile)) return alert('Mohon isi semua data menu termasuk foto!');
 
     try {
       const cleanPrice = Number(String(price).replace(/[\.,]/g, ''));
@@ -198,20 +200,50 @@ export default function AdminPage() {
       formData.append('price', String(cleanPrice));
       formData.append('harga', String(cleanPrice));
       formData.append('description', description);
-      formData.append('image', imageFile); 
+      if (imageFile) formData.append('image', imageFile);
 
-      await axios.post(`${API_URL}/menus`, formData);
+      if (editingId) {
+        await axios.put(`${API_URL}/menus/${editingId}`, formData);
+      } else {
+        await axios.post(`${API_URL}/menus`, formData);
+      }
 
       alert('Menu baru berhasil disimpan!');
       fetchMenuData();
-      
-      setTitle('');
-      setPrice('');
-      setDescription('');
-      setImageFile(null);
+      resetMenuForm();
     } catch (error: any) {
       console.error(error);
       alert('Gagal menyimpan menu. Pastikan server mendukung upload file.');
+    }
+  };
+
+  const resetMenuForm = () => {
+    setEditingId(null);
+    setTitle('');
+    setCategory('Minuman');
+    setPrice('');
+    setDescription('');
+    setImageFile(null);
+  };
+
+  const startEditMenu = (item: any) => {
+    setEditingId(item._id);
+    setTitle(item.title || item.nama || '');
+    setCategory(item.category || item.kategori || 'Minuman');
+    setPrice(String(item.price || item.harga || ''));
+    setDescription(item.desc || '');
+    setImageFile(null);
+    document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleDeleteMenu = async (item: any) => {
+    if (!confirm(`Hapus menu "${item.title}"?`)) return;
+    try {
+      await axios.delete(`${API_URL}/menus/${item._id}`);
+      if (editingId === item._id) resetMenuForm();
+      fetchMenuData();
+    } catch (error: any) {
+      alert(error.response?.data?.message || 'Gagal menghapus menu.');
     }
   };
 
@@ -381,7 +413,7 @@ export default function AdminPage() {
           {activeTab === 'stok' && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 h-fit">
-                <h3 className="text-sm font-bold text-slate-800 mb-4 uppercase tracking-wider">➕ Tambah Menu Baru</h3>
+                <h3 className="text-sm font-bold text-slate-800 mb-4 uppercase tracking-wider">{editingId ? '✏️ Edit Menu' : '➕ Tambah Menu Baru'}</h3>
                 <form onSubmit={handleAddMenu} className="space-y-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Nama Produk</label>
@@ -392,8 +424,8 @@ export default function AdminPage() {
                     <input type="text" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Deskripsi singkat menu..." className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-amber-500" />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Upload Foto</label>
-                    <input type="file" accept="image/png, image/jpeg, image/jpg" onChange={(e) => { if (e.target.files && e.target.files[0]) setImageFile(e.target.files[0]); }} className="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 cursor-pointer border border-slate-200 rounded-xl" />
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Upload Foto {editingId && '(kosongkan jika tidak diganti)'}</label>
+                    <input key={editingId || 'baru'} type="file" accept="image/png, image/jpeg, image/jpg" onChange={(e) => { if (e.target.files && e.target.files[0]) setImageFile(e.target.files[0]); }} className="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 cursor-pointer border border-slate-200 rounded-xl" />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Kategori</label>
@@ -409,7 +441,10 @@ export default function AdminPage() {
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Harga Jual (Rp)</label>
                     <input type="text" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^0-9]/g, ''))} placeholder="32000" className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-amber-500" required />
                   </div>
-                  <button type="submit" className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-xl text-sm shadow-md transition">Simpan Ke Database</button>
+                  <button type="submit" className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-xl text-sm shadow-md transition">{editingId ? 'Simpan Perubahan' : 'Simpan Ke Database'}</button>
+                  {editingId && (
+                    <button type="button" onClick={resetMenuForm} className="w-full bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-sm">Batal Edit</button>
+                  )}
                 </form>
               </div>
 
@@ -421,11 +456,12 @@ export default function AdminPage() {
                       <th className="p-3 font-semibold text-xs uppercase">Nama Menu</th>
                       <th className="p-3 font-semibold text-xs uppercase">Kategori</th>
                       <th className="p-3 font-semibold text-xs uppercase">Harga</th>
+                      <th className="p-3 font-semibold text-xs uppercase">Aksi</th>
                     </tr>
                   </thead>
                   <tbody>
                     {menuDatabase.length === 0 ? (
-                      <tr><td colSpan={3} className="p-3 text-center text-slate-400 text-xs py-4">Belum ada data menu di database.</td></tr>
+                      <tr><td colSpan={4} className="p-3 text-center text-slate-400 text-xs py-4">Belum ada data menu di database.</td></tr>
                     ) : (
                       menuDatabase.map((item, index) => (
                         <tr key={item._id || index} className="border-b hover:bg-slate-50/50">
@@ -434,6 +470,10 @@ export default function AdminPage() {
                             <span className="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-md uppercase tracking-wider">{item.category || item.kategori}</span>
                           </td>
                           <td className="p-3 font-mono text-slate-600 font-semibold">Rp {Number(item.price || item.harga).toLocaleString('id-ID')}</td>
+                          <td className="p-3 whitespace-nowrap space-x-2">
+                            <button type="button" onClick={() => startEditMenu(item)} className="bg-amber-500 text-slate-950 font-bold px-3 py-1.5 rounded-md text-xs">Edit</button>
+                            <button type="button" onClick={() => handleDeleteMenu(item)} className="bg-red-500 text-white font-bold px-3 py-1.5 rounded-md text-xs">Hapus</button>
+                          </td>
                         </tr>
                       ))
                     )}
