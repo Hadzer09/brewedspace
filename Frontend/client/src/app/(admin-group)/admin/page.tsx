@@ -13,8 +13,6 @@ axios.interceptors.request.use((config) => {
 });
 
 export default function AdminPage() {
-
-export default function AdminPage() {
   // DATABASE LIVE DARI BACKEND NODE.JS + MONGODB
   const [menuDatabase, setMenuDatabase] = useState<any[]>([]);
   const [ordersDatabase, setOrdersDatabase] = useState<any[]>([]); 
@@ -67,6 +65,25 @@ export default function AdminPage() {
       return () => clearInterval(interval);
     }
   }, [isLoggedIn, activeTab]);
+  
+   // Tetap login setelah reload
+  useEffect(() => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      const data = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+
+      if (data.exp * 1000 > Date.now()) {
+        setIsLoggedIn(true);
+        setCurrentRole(data.role);
+      } else {
+        localStorage.removeItem('token');
+      }
+    } catch {
+      localStorage.removeItem('token');
+    }
+  }, []);
 
   // Cek Apakah Owner Sudah Terdaftar
   const checkOwnerStatus = async () => {
@@ -298,16 +315,16 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="fixed inset-0 w-screen h-screen flex bg-slate-100 text-slate-800 font-sans z-[9999]">
+    <div className="fixed inset-0 flex flex-col md:flex-row bg-slate-100 text-slate-800 font-sans z-[9999]">
       {/* SIDEBAR UTAMA */}
-      <aside className="w-64 bg-slate-950 text-white flex flex-col justify-between shadow-2xl h-full border-r border-slate-800">
+      <aside className="w-full md:w-64 shrink-0 bg-slate-950 text-white flex flex-col justify-between shadow-2xl md:h-full border-r border-slate-800">
         <div>
           <div className="p-6 border-b border-slate-800">
             <h1 className="text-lg font-black tracking-widest text-amber-400">BREWED.SPACE</h1>
             <p className="text-[10px] text-slate-400 tracking-wider uppercase mt-0.5">Sistem Kendali Internal</p>
           </div>
 
-          <nav className="p-4 space-y-1.5">
+          <nav className="flex md:block overflow-x-auto gap-2 p-2 md:p-4 md:space-y-1.5 [&>button]:shrink-0 [&>button]:w-auto md:[&>button]:w-full [&>button]:whitespace-nowrap">
             <button onClick={() => setActiveTab('stok')} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition ${activeTab === 'stok' ? 'bg-amber-500 text-slate-950 shadow-lg' : 'text-slate-300 hover:bg-slate-900'}`}>
               <span>📦</span>
               <span>Kelola Stok & Menu</span>
@@ -344,8 +361,8 @@ export default function AdminPage() {
       </aside>
 
       {/* AREA KONTEN SEBELAH KANAN SIDEBAR */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden">
-        <header className="bg-white h-16 flex items-center justify-between px-8 border-b border-slate-200 shadow-sm">
+      <div className="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden">
+        <header className="bg-white h-16 flex items-center justify-between px-4 md:px-8 border-b border-slate-200 shadow-sm">
           <h2 className="text-md font-bold text-slate-700 uppercase tracking-wide">
             {activeTab === 'stok' && '📦 Manajemen Inventori & Stok Katalog'}
             {activeTab === 'reservasi' && '📅 Data Reservasi & Penjadwalan Meja Pelanggan'}
@@ -358,7 +375,7 @@ export default function AdminPage() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-8 bg-slate-50">
+        <main className="flex-1 overflow-y-auto p-4 md:p-8 bg-slate-50">
           
           {/* TAB 1: KELOLA STOK */}
           {activeTab === 'stok' && (
