@@ -31,7 +31,7 @@ export default function Features() {
     // Mengambil data dari API backend untuk sinkronisasi
     const fetchData = async () => {
       try {
-        const response = await axios.get('http://localhost:5000/api/menus');
+        const response = await axios.get('https://brewedspace.vercel.app/api/menus');
         // Acak dan potong 9 item
         const shuffled = [...response.data]
           .sort(() => 0.5 - Math.random())
@@ -102,7 +102,7 @@ export default function Features() {
                 <div className="group cursor-pointer">
                   <div className="relative h-72 w-full mb-6 overflow-hidden rounded-[32px] bg-gray-100 shadow-sm">
                     <img 
-                      src={item.img.startsWith('http') ? item.img : `http://localhost:5000${item.img}`} 
+                      src={item.img.startsWith('http') ? item.img : `https://brewedspace.vercel.app${item.img}`} 
                       alt={item.title}
                       className="object-cover w-full h-full group-hover:scale-110 transition-transform duration-500"
                     />
